@@ -621,6 +621,358 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 .btn-primary:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
 
+/* ---------- 시작 화면: 타이틀 (startOverlay 전용) ---------- */
+#startOverlay {
+  flex-direction: column;
+  align-items: center;
+  background: #050B18 radial-gradient(125% 66% at 50% -6%, #2C6CAE 0%, #15406F 28%, #0A1E3C 55%, #050B18 100%) no-repeat;
+  padding: calc(14px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+  color: #EAF7FF;
+  overflow-x: hidden;
+  --st-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+  --st-round: 'Jua', 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+  --st-display: 'Black Han Sans', 'Jua', 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+  --st-cond: 'Barlow Condensed', 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans CJK KR', sans-serif;
+  --st-mono: 'JetBrains Mono', 'Noto Sans Mono CJK KR', monospace;
+}
+#startOverlay .st-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.st-aurora { position: absolute; border-radius: 50%; filter: blur(18px); }
+.st-aurora-a {
+  width: 480px; height: 480px; left: 50%; top: -210px; margin-left: -240px;
+  background: radial-gradient(circle, rgba(110,205,255,.55) 0%, rgba(64,146,232,.24) 40%, transparent 70%);
+  animation: stAura 6.4s ease-in-out infinite alternate;
+}
+.st-aurora-b {
+  width: 460px; height: 340px; left: 50%; bottom: -220px; margin-left: -230px;
+  background: radial-gradient(circle, rgba(255,225,0,.32) 0%, rgba(255,186,0,.12) 42%, transparent 72%);
+  animation: stAura 7.8s ease-in-out -2.4s infinite alternate;
+}
+@keyframes stAura { from { opacity: .72; transform: scale(.95); } to { opacity: 1; transform: scale(1.07); } }
+.st-ray {
+  position: absolute; top: -25%; left: -25%; width: 70%; height: 150%;
+  background: linear-gradient(105deg, transparent 0%, rgba(160,230,255,.10) 42%, rgba(160,230,255,.02) 52%, transparent 64%);
+  transform: rotate(10deg); filter: blur(2px);
+}
+.st-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(140,215,255,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140,215,255,.06) 1px, transparent 1px);
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(72% 58% at 50% 42%, #000 0%, rgba(0,0,0,.35) 56%, transparent 100%);
+  mask-image: radial-gradient(72% 58% at 50% 42%, #000 0%, rgba(0,0,0,.35) 56%, transparent 100%);
+}
+.st-vignette { position: absolute; inset: 0; background: radial-gradient(115% 85% at 50% 42%, transparent 52%, rgba(2,6,14,.55) 100%); }
+.st-flake { position: absolute; pointer-events: none; }
+.st-flake-a { width: 250px; height: 250px; top: -64px; right: -84px; color: rgba(158,228,255,.14); animation: stSpin 80s linear infinite; }
+.st-flake-b { width: 200px; height: 200px; bottom: -54px; left: -66px; color: rgba(255,225,0,.10); animation: stSpin 110s linear infinite reverse; }
+@keyframes stSpin { to { transform: rotate(360deg); } }
+.st-snow {
+  position: absolute; top: -14px; left: var(--x, 50%);
+  width: var(--s, 4px); height: var(--s, 4px); border-radius: 50%;
+  background: #DCF7FF; box-shadow: 0 0 9px rgba(140,225,255,.95);
+  opacity: 0;
+  animation: stSnowFall var(--d, 11s) linear var(--dl, 0s) infinite;
+}
+@keyframes stSnowFall {
+  0% { transform: translate3d(0, -10px, 0) scale(.5); opacity: 0; }
+  10% { opacity: .9; }
+  82% { opacity: .7; }
+  100% { transform: translate3d(var(--dx, 14px), 108vh, 0) scale(1); opacity: 0; }
+}
+
+#startOverlay .st-inner {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 400px;
+  margin: auto;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* 브랜드 줄 */
+.st-brand { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; animation: stRise .5s cubic-bezier(.2,.7,.2,1) both; }
+.st-brand-logo {
+  font-family: var(--st-sans);
+  font-weight: 900; font-size: 11.5px; line-height: 1; letter-spacing: .08em;
+  color: #0B1220; background: #FFE100;
+  padding: 6px 11px 5px; border-radius: 8px;
+  transform: skewX(-6deg);
+  box-shadow: 0 0 20px rgba(255,225,0,.35), inset 0 -2px 0 rgba(160,110,0,.35);
+}
+.st-brand-tag { font-family: var(--st-sans); font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: #9FD9FF; }
+
+/* 얼음 큐브 마스코트 */
+.st-cube-stage {
+  position: relative; width: 150px; height: 136px; margin: 8px auto 0;
+  display: grid; place-items: center; perspective: 700px;
+  animation: stRise .55s cubic-bezier(.2,.7,.2,1) .05s both;
+}
+.st-cube-halo {
+  position: absolute; width: 138px; height: 138px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(128,222,255,.62) 0%, rgba(74,164,246,.26) 42%, transparent 70%);
+  animation: stHalo 3.2s ease-in-out infinite alternate;
+}
+@keyframes stHalo { from { transform: scale(.92); opacity: .75; } to { transform: scale(1.08); opacity: 1; } }
+.st-cube-bob {
+  --cs: 74px;
+  position: relative; width: var(--cs); height: var(--cs);
+  transform-style: preserve-3d;
+  animation: stBob 3.4s ease-in-out infinite alternate;
+}
+@keyframes stBob { from { transform: translateY(4px); } to { transform: translateY(-6px); } }
+.st-cube { position: absolute; inset: 0; transform-style: preserve-3d; animation: stSway 6.5s ease-in-out infinite alternate; }
+@keyframes stSway { from { transform: rotateX(-22deg) rotateY(-32deg); } to { transform: rotateX(-14deg) rotateY(20deg); } }
+.st-cube .face {
+  position: absolute; inset: 0; border-radius: 13px;
+  border: 2px solid rgba(255,255,255,.92);
+  background: linear-gradient(140deg, rgba(226,249,255,.95) 0%, rgba(150,222,255,.86) 48%, rgba(84,177,240,.88) 100%);
+  box-shadow: inset 0 0 16px rgba(255,255,255,.7), inset 0 -10px 14px rgba(28,112,196,.35), 0 0 18px rgba(110,210,255,.35);
+}
+.st-cube .face.front { transform: translateZ(calc(var(--cs) / 2)); }
+.st-cube .face.back { transform: rotateY(180deg) translateZ(calc(var(--cs) / 2)); }
+.st-cube .face.right { transform: rotateY(90deg) translateZ(calc(var(--cs) / 2)); background: linear-gradient(140deg, rgba(136,215,255,.92), rgba(58,146,226,.9)); }
+.st-cube .face.left { transform: rotateY(-90deg) translateZ(calc(var(--cs) / 2)); background: linear-gradient(140deg, rgba(176,232,255,.9), rgba(86,174,238,.9)); }
+.st-cube .face.top { transform: rotateX(90deg) translateZ(calc(var(--cs) / 2)); background: linear-gradient(140deg, #FFFFFF 0%, #DDF6FF 45%, #A6E0FF 100%); }
+.st-cube .face.bottom { transform: rotateX(-90deg) translateZ(calc(var(--cs) / 2)); background: rgba(40,120,200,.9); }
+.st-cube-face { position: absolute; left: 12%; top: 12%; width: 76%; height: 76%; }
+.st-cube .face.front::after {
+  content: ''; position: absolute; left: 10%; top: 12%; width: 30%; height: 11%;
+  border-radius: 999px; background: linear-gradient(90deg, rgba(255,255,255,.95), rgba(255,255,255,.1));
+  transform: rotate(-34deg);
+}
+.st-cube-shadow {
+  position: absolute; left: 50%; bottom: 2px; width: 84px; height: 14px; margin-left: -42px;
+  border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.55), transparent 70%);
+  filter: blur(2px); animation: stShadow 3.4s ease-in-out infinite alternate;
+}
+@keyframes stShadow { from { transform: scale(.9); opacity: .55; } to { transform: scale(1.06); opacity: .8; } }
+.st-spark {
+  position: absolute; width: 15px; height: 15px; background: #FFFFFF;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 6px #9FE6FF);
+  animation: stTwinkle 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.st-spark.s1 { top: 8px; right: 14px; }
+.st-spark.s2 { left: 12px; top: 46px; width: 10px; height: 10px; animation-delay: 1.1s; }
+.st-spark.s3 { bottom: 24px; right: 8px; width: 12px; height: 12px; background: #FFE100; filter: drop-shadow(0 0 7px #FFE100); animation-delay: 1.8s; }
+@keyframes stTwinkle { 0%, 100% { transform: scale(.35) rotate(0deg); opacity: .2; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+
+/* 타이틀 */
+.st-eyebrow {
+  display: flex; align-items: center; gap: 10px; margin-top: 4px;
+  font-family: var(--st-cond);
+  font-size: 12px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase;
+  color: #8FD9FF;
+  animation: stRise .55s cubic-bezier(.2,.7,.2,1) .1s both;
+}
+.st-eyebrow::before, .st-eyebrow::after { content: ''; width: 24px; height: 1px; }
+.st-eyebrow::before { background: linear-gradient(90deg, transparent, rgba(143,217,255,.75)); }
+.st-eyebrow::after { background: linear-gradient(90deg, rgba(143,217,255,.75), transparent); }
+#startOverlay .st-title { margin: 8px 0 0; font-weight: 400; text-align: center; line-height: 1; animation: stRise .6s cubic-bezier(.2,.7,.2,1) .14s both; }
+.st-title-top {
+  display: block; padding-left: .16em;
+  font-family: var(--st-round); font-weight: 800;
+  font-size: clamp(24px, 7.4vw, 30px); letter-spacing: .16em;
+  color: #F4FBFF;
+  text-shadow: 0 2px 0 #061019, 0 0 24px rgba(116,212,255,.7);
+}
+.st-title-main {
+  position: relative; display: block; margin-top: 8px; isolation: isolate;
+  font-family: var(--st-display); font-weight: 900;
+  font-size: clamp(54px, 17.5vw, 76px); letter-spacing: .02em;
+  color: #FFE100;
+  text-shadow: 0 -1px 0 rgba(255,255,255,.35), 0 0 24px rgba(255,225,0,.35);
+}
+.st-title-main::before {
+  content: attr(data-text);
+  position: absolute; inset: 0; z-index: -1;
+  color: #0B1526;
+  -webkit-text-stroke: 5px #0B1526;
+  text-shadow:
+    0 4px 0 #0B1526,
+    0 6px 0 #0B1526,
+    0 8px 0 #081120,
+    0 11px 0 #050B14,
+    0 16px 18px rgba(0,0,0,.55),
+    0 0 38px rgba(255,225,0,.45),
+    0 0 76px rgba(110,205,255,.35);
+  pointer-events: none;
+}
+.st-title-main::after {
+  content: attr(data-text);
+  position: absolute; inset: 0;
+  color: transparent; -webkit-text-stroke: 0; text-shadow: none;
+  background: linear-gradient(108deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.92) 49%, rgba(255,255,255,.92) 51%, rgba(255,255,255,0) 62%);
+  background-size: 250% 100%; background-position: 150% 0;
+  -webkit-background-clip: text; background-clip: text;
+  animation: stTitleShine 4.8s cubic-bezier(.5,0,.3,1) infinite;
+  pointer-events: none;
+}
+@keyframes stTitleShine { 0%, 60% { background-position: 150% 0; } 100% { background-position: -70% 0; } }
+.st-lede {
+  margin: 13px 0 0; text-align: center; font-family: var(--st-sans); font-size: 13px; line-height: 1.55; font-weight: 600;
+  color: #C7E8FF; word-break: keep-all;
+  animation: stRise .55s cubic-bezier(.2,.7,.2,1) .2s both;
+}
+.st-lede b { color: #FFE100; font-weight: 800; }
+
+/* 4개 구간 칩 */
+.st-phases {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px;
+  animation: stRise .55s cubic-bezier(.2,.7,.2,1) .25s both;
+}
+.st-phases span {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--st-round); font-weight: 700;
+  font-size: 12.5px; line-height: 1; color: #DDF3FF;
+  background: rgba(12,32,60,.72);
+  border: 1.5px solid rgba(126,214,255,.42);
+  border-radius: 999px; padding: 5px 10px 5px 5px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 8px rgba(0,0,0,.25);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+.st-phases span b {
+  display: inline-grid; place-items: center;
+  width: 17px; height: 17px; border-radius: 50%;
+  background: #FFE100; color: #0B1220; font-size: 11px; line-height: 1;
+  box-shadow: 0 0 8px rgba(255,225,0,.4);
+}
+
+/* 플레이 안내 (프로스트 글래스) */
+.st-howto {
+  width: 100%; margin: 12px 0 0; padding: 11px 14px; list-style: none;
+  display: flex; flex-direction: column; gap: 6px;
+  counter-reset: sth;
+  background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(120,190,255,.05));
+  border: 1px solid rgba(160,224,255,.28);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 8px 24px rgba(0,0,0,.28);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  animation: stRise .55s cubic-bezier(.2,.7,.2,1) .3s both;
+}
+.st-howto li {
+  counter-increment: sth;
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--st-sans);
+  font-size: 12.5px; line-height: 1.4; font-weight: 600; color: #D3ECFF;
+}
+.st-howto li::before {
+  content: counter(sth);
+  flex: 0 0 auto; width: 19px; height: 19px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  background: rgba(126,214,255,.16); border: 1px solid rgba(126,214,255,.48);
+  color: #9FE3FF; font-family: var(--st-mono); font-size: 10.5px; font-weight: 700; line-height: 1;
+}
+.st-howto b { color: #FFE100; font-weight: 800; background: none; border: 0; padding: 0; }
+
+#startOverlay .best {
+  margin: 10px 0 0; padding: 5px 12px;
+  font-family: var(--st-round);
+  font-size: 12.5px; color: #FFE100;
+  background: rgba(255,225,0,.1); border: 1px solid rgba(255,225,0,.4); border-radius: 999px;
+}
+
+/* 게임 시작 버튼 (주인공) */
+.st-cta-wrap { position: relative; width: 100%; margin-top: 18px; animation: stRise .6s cubic-bezier(.2,.7,.2,1) .34s both; }
+.st-cta-halo {
+  position: absolute; left: 4%; right: 4%; top: 8px; bottom: -10px;
+  border-radius: 34px;
+  background: radial-gradient(55% 70% at 50% 55%, rgba(255,225,0,.55) 0%, rgba(255,190,0,.22) 52%, transparent 78%);
+  filter: blur(18px);
+  animation: stCtaPulse 2.8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes stCtaPulse { from { opacity: .65; transform: scale(.97); } to { opacity: 1; transform: scale(1.03); } }
+.st-cta {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  width: 100%; min-height: 92px; padding: 12px 22px;
+  border: 3px solid #12100A; border-radius: 26px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #FFF472 0%, #FFE100 46%, #FFC800 100%);
+  box-shadow:
+    inset 0 3px 0 rgba(255,255,255,.85),
+    inset 0 -6px 0 rgba(186,128,0,.55),
+    0 8px 0 #8A5600,
+    0 11px 0 #12100A,
+    0 18px 26px rgba(0,0,0,.55),
+    0 0 0 1px rgba(255,255,255,.15);
+  transition: transform .1s cubic-bezier(.34,1.56,.64,1), box-shadow .1s ease, filter .15s ease;
+  isolation: isolate;
+}
+@media (hover: hover) {
+  .st-cta:hover { filter: brightness(1.04) saturate(1.05); transform: translateY(-1px); }
+}
+.st-cta:active {
+  transform: translateY(8px) scale(.988);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.75),
+    inset 0 -3px 0 rgba(186,128,0,.5),
+    0 1px 0 #8A5600,
+    0 3px 0 #12100A,
+    0 6px 12px rgba(0,0,0,.5);
+  transition-duration: .04s;
+}
+.st-cta:focus-visible { outline: 3px solid #8FE3FF; outline-offset: 4px; }
+.st-cta-icon {
+  position: relative; flex: 0 0 auto;
+  width: 54px; height: 54px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 28%, #223A5C 0%, #0C1B32 55%, #060D1A 100%);
+  border: 2px solid #12100A; color: #FFE100;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.18), inset 0 -4px 0 rgba(0,0,0,.45), 0 3px 0 #12100A, 0 0 18px rgba(255,225,0,.35);
+}
+.st-cta-icon svg { width: 24px; height: 24px; margin-left: 3px; filter: drop-shadow(0 0 6px rgba(255,225,0,.6)); }
+.st-cta-icon::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 50%;
+  border: 2px solid rgba(255,225,0,.55);
+  animation: stRing 2.2s ease-out infinite;
+}
+@keyframes stRing { 0% { transform: scale(.92); opacity: .8; } 70%, 100% { transform: scale(1.42); opacity: 0; } }
+.st-cta-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; text-align: left; }
+.st-cta-main {
+  font-family: var(--st-display); font-weight: 900;
+  font-size: 30px; line-height: 1; letter-spacing: .02em;
+  color: #14110A; text-shadow: 0 1px 0 rgba(255,255,255,.55);
+}
+.st-cta-sub {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--st-round);
+  font-size: 13px; font-weight: 700; line-height: 1; color: rgba(20,17,10,.82);
+  letter-spacing: .01em;
+}
+.st-cta-sub i { font-style: normal; font-size: 10px; display: inline-block; animation: stArrow 1.4s ease-in-out infinite; }
+@keyframes stArrow { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+.st-cta-shine {
+  position: absolute; top: -30%; bottom: -30%; left: 0; width: 64px;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.88) 50%, rgba(255,255,255,0) 100%);
+  transform: translateX(-160px) skewX(-24deg);
+  animation: stShimmer 3.6s cubic-bezier(.4,0,.2,1) infinite;
+  pointer-events: none; mix-blend-mode: screen;
+}
+@keyframes stShimmer {
+  0%, 58% { transform: translateX(-160px) skewX(-24deg); }
+  100% { transform: translateX(470px) skewX(-24deg); }
+}
+
+@keyframes stRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (max-height: 720px) {
+  .st-cube-stage { height: 104px; width: 130px; margin-top: 2px; }
+  .st-cube-bob { --cs: 58px; }
+  .st-cube-halo { width: 108px; height: 108px; }
+  .st-title-main { font-size: clamp(46px, 14.5vw, 62px); }
+  .st-lede { margin-top: 9px; }
+  .st-phases { margin-top: 9px; }
+  .st-howto { margin-top: 9px; padding: 9px 12px; gap: 4px; }
+  .st-cta-wrap { margin-top: 13px; }
+  .st-cta { min-height: 82px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #startOverlay *, #startOverlay *::before, #startOverlay *::after { animation: none !important; }
+}
+
 /* end screen */
 .stars-big { font-size: 34px; letter-spacing: 4px; color: #D9D2BC; text-align: center; line-height: 1; margin: 2px 0 10px; }
 .stars-big i { font-style: normal; }
@@ -1021,20 +1373,106 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 <!-- 시작 화면 -->
 <div class="overlay show" id="startOverlay">
-  <div class="ov-card">
-    <div class="ov-badge">MEGA MGC COFFEE · 제빙기 청소 매뉴얼</div>
-    <h1>🧊 제빙기 청소<br>대작전</h1>
-    <p class="ov-lede">브랜드 영상 속 제빙기 청소 <b>23단계</b>를 그대로 따라 하는<br>쉽고 짧은 게임!</p>
-    <div class="phase-chips">
+  <div class="st-bg" aria-hidden="true">
+    <i class="st-aurora st-aurora-a"></i>
+    <i class="st-aurora st-aurora-b"></i>
+    <i class="st-ray"></i>
+    <i class="st-grid"></i>
+    <svg class="st-flake st-flake-a" viewBox="-100 -100 200 200" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 -92 V92 M-17 -70 L0 -52 L17 -70 M-11 -36 L0 -25 L11 -36 M-17 70 L0 52 L17 70 M-11 36 L0 25 L11 36"/>
+        <g transform="rotate(60)"><path d="M0 -92 V92 M-17 -70 L0 -52 L17 -70 M-11 -36 L0 -25 L11 -36 M-17 70 L0 52 L17 70 M-11 36 L0 25 L11 36"/></g>
+        <g transform="rotate(120)"><path d="M0 -92 V92 M-17 -70 L0 -52 L17 -70 M-11 -36 L0 -25 L11 -36 M-17 70 L0 52 L17 70 M-11 36 L0 25 L11 36"/></g>
+        <path d="M0 -16 L14 -8 L14 8 L0 16 L-14 8 L-14 -8 Z" stroke-width="3"/>
+      </g>
+    </svg>
+    <svg class="st-flake st-flake-b" viewBox="-100 -100 200 200" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 -92 V92 M-17 -70 L0 -52 L17 -70 M-11 -36 L0 -25 L11 -36 M-17 70 L0 52 L17 70 M-11 36 L0 25 L11 36"/>
+        <g transform="rotate(60)"><path d="M0 -92 V92 M-17 -70 L0 -52 L17 -70 M-11 -36 L0 -25 L11 -36 M-17 70 L0 52 L17 70 M-11 36 L0 25 L11 36"/></g>
+        <g transform="rotate(120)"><path d="M0 -92 V92 M-17 -70 L0 -52 L17 -70 M-11 -36 L0 -25 L11 -36 M-17 70 L0 52 L17 70 M-11 36 L0 25 L11 36"/></g>
+        <path d="M0 -16 L14 -8 L14 8 L0 16 L-14 8 L-14 -8 Z" stroke-width="3"/>
+      </g>
+    </svg>
+    <i class="st-snow" style="--x:6%;--d:10s;--s:4px;--dl:-1s;--dx:16px"></i>
+    <i class="st-snow" style="--x:15%;--d:13s;--s:3px;--dl:-6s;--dx:-12px"></i>
+    <i class="st-snow" style="--x:26%;--d:9s;--s:5px;--dl:-3s;--dx:10px"></i>
+    <i class="st-snow" style="--x:37%;--d:12s;--s:3px;--dl:-8s;--dx:-16px"></i>
+    <i class="st-snow" style="--x:49%;--d:11s;--s:4px;--dl:-5s;--dx:8px"></i>
+    <i class="st-snow" style="--x:58%;--d:14s;--s:3px;--dl:-9s;--dx:-10px"></i>
+    <i class="st-snow" style="--x:68%;--d:10s;--s:5px;--dl:-2s;--dx:14px"></i>
+    <i class="st-snow" style="--x:78%;--d:12s;--s:3px;--dl:-7s;--dx:-8px"></i>
+    <i class="st-snow" style="--x:88%;--d:9s;--s:4px;--dl:-4s;--dx:12px"></i>
+    <i class="st-snow" style="--x:95%;--d:13s;--s:3px;--dl:-10s;--dx:-14px"></i>
+    <i class="st-vignette"></i>
+  </div>
+
+  <div class="st-inner">
+    <div class="st-brand">
+      <span class="st-brand-logo">MEGA MGC COFFEE</span>
+      <span class="st-brand-tag">제빙기 청소 매뉴얼 · 23단계</span>
+    </div>
+
+    <div class="st-cube-stage" aria-hidden="true">
+      <span class="st-cube-halo"></span>
+      <div class="st-cube-bob">
+        <div class="st-cube">
+          <div class="face front">
+            <svg class="st-cube-face" viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="23" cy="31" r="3.8" fill="#0B2038"/>
+              <circle cx="42" cy="31" r="3.8" fill="#0B2038"/>
+              <circle cx="21.9" cy="29.6" r="1.2" fill="#FFFFFF"/>
+              <circle cx="40.9" cy="29.6" r="1.2" fill="#FFFFFF"/>
+              <ellipse cx="15.5" cy="38" rx="4" ry="2.6" fill="#FF9FB0" opacity=".75"/>
+              <ellipse cx="49.5" cy="38" rx="4" ry="2.6" fill="#FF9FB0" opacity=".75"/>
+              <path d="M26 40 Q32.5 46 39 40" fill="none" stroke="#0B2038" stroke-width="3.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="face back"></div>
+          <div class="face right"></div>
+          <div class="face left"></div>
+          <div class="face top"></div>
+          <div class="face bottom"></div>
+        </div>
+      </div>
+      <span class="st-cube-shadow"></span>
+      <span class="st-spark s1"></span>
+      <span class="st-spark s2"></span>
+      <span class="st-spark s3"></span>
+    </div>
+
+    <div class="st-eyebrow">ICE MACHINE CLEANING</div>
+    <h1 class="st-title">
+      <span class="st-title-top">제빙기 청소</span>
+      <span class="st-title-main" data-text="대작전">대작전</span>
+    </h1>
+    <p class="st-lede">브랜드 영상 속 제빙기 청소 <b>23단계</b>를 그대로 따라 하는<br>쉽고 짧은 게임!</p>
+
+    <div class="st-phases">
       <span><b>1</b>분해</span><span><b>2</b>세척</span><span><b>3</b>살균·린싱</span><span><b>4</b>마무리</span>
     </div>
-    <ul class="howto">
+
+    <ul class="st-howto">
       <li><b>도구를 콕</b> 집어서 → <b>반짝이는 곳을 콕!</b></li>
       <li>문지르는 곳은 <b>슥슥</b>, 청소버튼은 <b>꾹— 5초</b></li>
       <li>틀려도 괜찮아요. 힌트가 바로 알려줘요</li>
     </ul>
+
     <div class="best" id="bestBox" hidden></div>
-    <button class="btn-primary" id="startBtn">시작! 🧊</button>
+
+    <div class="st-cta-wrap">
+      <span class="st-cta-halo" aria-hidden="true"></span>
+      <button class="st-cta" id="startBtn" type="button">
+        <span class="st-cta-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.53 .85l11.2-7.2a1 1 0 0 0 0-1.7L9.03 3.95A1 1 0 0 0 7.5 4.8z" fill="currentColor"/></svg>
+        </span>
+        <span class="st-cta-txt">
+          <span class="st-cta-main">게임 시작</span>
+          <span class="st-cta-sub">23단계 마스터하기 <i aria-hidden="true">▶</i></span>
+        </span>
+        <span class="st-cta-shine" aria-hidden="true"></span>
+      </button>
+    </div>
   </div>
 </div>
 
