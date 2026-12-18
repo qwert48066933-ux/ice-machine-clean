@@ -313,26 +313,44 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .hold-hud-title {
   flex: 1 1 auto; min-width: 0;
   font-family: 'Jua', sans-serif;
-  font-size: clamp(17px, 5vw, 21px);
+  font-size: clamp(18px, 5vw, 21px);
   line-height: 1.15;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.hold-hud-mid { margin-top: 3px; gap: 8px; }
 .hold-hud-count {
   flex: 0 0 auto;
   font-family: 'JetBrains Mono', 'Jua', monospace;
   font-weight: 800;
-  font-size: clamp(16px, 4.6vw, 21px);
+  font-size: clamp(22px, 6.2vw, 26px);
   line-height: 1.1;
   color: #E23B2E;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.hold-hud-left {
+  margin-left: auto;
+  font-family: 'Jua', sans-serif;
+  font-size: 15px;
+  line-height: 1.1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.hold-hud-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.1;
+  color: var(--ink);
+  min-width: 44px;
+  text-align: right;
+}
 .hold-hud-track {
-  margin-top: 7px;
-  height: 20px;
+  margin-top: 8px;
+  height: 22px;
   background: #FFF6CC;
   border: 2.5px solid var(--ink);
   border-radius: 999px;
@@ -349,15 +367,6 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 .hold-hud.urgent .hold-hud-track i { background: linear-gradient(90deg, #FF8A3D, #FF3B30); }
 .hold-hud.urgent .hold-hud-count { color: #D7261A; }
-.hold-hud-row2 {
-  margin-top: 5px;
-  display: flex; align-items: center; justify-content: space-between;
-  font-family: 'Jua', sans-serif;
-  font-size: 14px;
-  line-height: 1.1;
-  color: var(--muted);
-}
-.hold-hud-row2 b { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--ink); }
 .hold-hud.done {
   background: var(--ink);
   border-color: var(--ink);
@@ -372,10 +381,10 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .hold-hud.done .hold-hud-title { color: var(--yellow); }
 .hold-hud.done .hold-hud-count { color: #7FE3FF; }
 .hold-hud.done .hold-hud-ico { animation: none; }
+.hold-hud.done .hold-hud-left { color: #D8D2C0; }
+.hold-hud.done .hold-hud-pct { color: #7FE3FF; }
 .hold-hud.done .hold-hud-track { background: #3B3730; }
-.hold-hud.done .hold-hud-track i { background: #2E9E5B; animation: none; border-right: none; }
-.hold-hud.done .hold-hud-row2 { color: #D8D2C0; }
-.hold-hud.done .hold-hud-row2 b { color: #7FE3FF; }
+.hold-hud.done .hold-hud-track i { background: #2E9E5B; border-right: none; }
 
 /* toast & floats */
 .toast {
@@ -1001,13 +1010,13 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   <div class="hold-hud-row">
     <span class="hold-hud-ico" id="holdHudIco">⏱️</span>
     <span class="hold-hud-title" id="holdHudTitle">5초 길게 누르는 중…</span>
+  </div>
+  <div class="hold-hud-row hold-hud-mid">
     <span class="hold-hud-count" id="holdHudCount">0.0초 / 5초</span>
+    <span class="hold-hud-left" id="holdHudLeft">남은 시간 5초</span>
+    <b class="hold-hud-pct" id="holdHudPct">0%</b>
   </div>
   <div class="hold-hud-track"><i id="holdHudFill"></i></div>
-  <div class="hold-hud-row2">
-    <span id="holdHudLeft">남은 시간 5초</span>
-    <b id="holdHudPct">0%</b>
-  </div>
 </div>
 
 <!-- 시작 화면 -->
