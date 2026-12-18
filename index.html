@@ -42,6 +42,7 @@ body {
   overflow-x: hidden;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 button { font-family: inherit; color: inherit; cursor: pointer; }
 
@@ -185,6 +186,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   -webkit-user-select: none;
 }
 #scene text { user-select: none; -webkit-user-select: none; }
+/* 청소버튼 5초 길게 누르기: iOS 길게 누르기 메뉴·선택·스크롤 제스처가 홀드를 끊지 않도록 */
+#cleanBtn, #cleanBtn * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#scene.no-touch { touch-action: none; }
 .lbl { font-family: 'Jua', sans-serif; font-size: 9.5px; fill: #8A939B; letter-spacing: .2px; }
 .lbl-dark { font-family: 'Jua', sans-serif; font-size: 9.5px; fill: #A9B4BD; letter-spacing: .2px; }
 .partlbl { font-family: 'Jua', sans-serif; font-size: 11.5px; fill: #1A1815; letter-spacing: .1px; paint-order: stroke fill; stroke: #FFFDF5; stroke-width: 3.2px; stroke-linejoin: round; }
@@ -280,6 +284,98 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .cycle-row b { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #7FE3FF; }
 .cycle-track { margin-top: 5px; height: 8px; background: #3B3730; border-radius: 999px; overflow: hidden; }
 .cycle-track i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4FB8F0, #7FE3FF); border-radius: 999px; }
+
+/* ---------- 5초 길게 누르기 상단 HUD (손가락에 가리지 않게 화면 맨 위에 크게) ---------- */
+.hold-hud {
+  position: fixed;
+  left: 50%;
+  top: calc(8px + env(safe-area-inset-top));
+  width: min(calc(100vw - 20px), 452px);
+  transform: translate(-50%, -20px) scale(.94);
+  transform-origin: 50% 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 45;
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 5px 5px 0 var(--ink), 0 16px 34px rgba(26,24,21,.30);
+  padding: 10px 14px 11px;
+  transition: opacity .14s ease, transform .22s cubic-bezier(.34,1.56,.64,1);
+}
+.hold-hud.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+.hold-hud-row { display: flex; align-items: center; gap: 8px; }
+.hold-hud-ico { font-size: 22px; line-height: 1; flex: 0 0 auto; animation: holdTap .55s ease-in-out infinite alternate; }
+@keyframes holdTap { from { transform: translateY(0) scale(1); } to { transform: translateY(2px) scale(.88); } }
+.hold-hud-title {
+  flex: 1 1 auto; min-width: 0;
+  font-family: 'Jua', sans-serif;
+  font-size: clamp(17px, 5vw, 21px);
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hold-hud-count {
+  flex: 0 0 auto;
+  font-family: 'JetBrains Mono', 'Jua', monospace;
+  font-weight: 800;
+  font-size: clamp(16px, 4.6vw, 21px);
+  line-height: 1.1;
+  color: #E23B2E;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.hold-hud-track {
+  margin-top: 7px;
+  height: 20px;
+  background: #FFF6CC;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 0 rgba(26,24,21,.12);
+}
+.hold-hud-track i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #FFD000, #FFE100 55%, #FFB000);
+  border-right: 2.5px solid var(--ink);
+  border-radius: 999px 0 0 999px;
+}
+.hold-hud.urgent .hold-hud-track i { background: linear-gradient(90deg, #FF8A3D, #FF3B30); }
+.hold-hud.urgent .hold-hud-count { color: #D7261A; }
+.hold-hud-row2 {
+  margin-top: 5px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: 'Jua', sans-serif;
+  font-size: 14px;
+  line-height: 1.1;
+  color: var(--muted);
+}
+.hold-hud-row2 b { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--ink); }
+.hold-hud.done {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--yellow);
+  animation: holdDonePop .42s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes holdDonePop {
+  0% { transform: translate(-50%, 0) scale(.92); }
+  55% { transform: translate(-50%, 0) scale(1.05); }
+  100% { transform: translate(-50%, 0) scale(1); }
+}
+.hold-hud.done .hold-hud-title { color: var(--yellow); }
+.hold-hud.done .hold-hud-count { color: #7FE3FF; }
+.hold-hud.done .hold-hud-ico { animation: none; }
+.hold-hud.done .hold-hud-track { background: #3B3730; }
+.hold-hud.done .hold-hud-track i { background: #2E9E5B; animation: none; border-right: none; }
+.hold-hud.done .hold-hud-row2 { color: #D8D2C0; }
+.hold-hud.done .hold-hud-row2 b { color: #7FE3FF; }
 
 /* toast & floats */
 .toast {
@@ -900,6 +996,20 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   </footer>
 </div>
 
+<!-- 5초 길게 누르기 상단 HUD -->
+<div class="hold-hud" id="holdHud" aria-hidden="true">
+  <div class="hold-hud-row">
+    <span class="hold-hud-ico" id="holdHudIco">⏱️</span>
+    <span class="hold-hud-title" id="holdHudTitle">5초 길게 누르는 중…</span>
+    <span class="hold-hud-count" id="holdHudCount">0.0초 / 5초</span>
+  </div>
+  <div class="hold-hud-track"><i id="holdHudFill"></i></div>
+  <div class="hold-hud-row2">
+    <span id="holdHudLeft">남은 시간 5초</span>
+    <b id="holdHudPct">0%</b>
+  </div>
+</div>
+
 <!-- 시작 화면 -->
 <div class="overlay show" id="startOverlay">
   <div class="ov-card">
@@ -1007,6 +1117,14 @@ const cycleEl = $('cycle');
 const cycleText = $('cycleText');
 const cycleClock = $('cycleClock');
 const cycleFill = $('cycleFill');
+const holdHud = $('holdHud');
+const holdHudIco = $('holdHudIco');
+const holdHudTitle = $('holdHudTitle');
+const holdHudCount = $('holdHudCount');
+const holdHudFill = $('holdHudFill');
+const holdHudLeft = $('holdHudLeft');
+const holdHudPct = $('holdHudPct');
+let holdHudHideTimer = null;
 
 const TOOL_NAME = { driver: '드라이버', spray: '분무기', scrub: '수세미', cup: '계량컵', watercup: '물컵' };
 
@@ -1375,6 +1493,9 @@ function startGame() {
   clearTimeout(toastTimer);
   clearRings();
   cancelAnimationFrame(holdRaf);
+  svg.classList.remove('no-touch');
+  svg.style.touchAction = '';
+  holdHudReset();
   runToken++;
   state = initialState();
   state.playing = true;
@@ -1572,6 +1693,53 @@ function startIceMaking() {
   }, 1500);
 }
 
+/* ---- 5초 길게 누르기 상단 HUD ---- */
+function holdHudReset() {
+  clearTimeout(holdHudHideTimer);
+  holdHud.classList.remove('show', 'done', 'urgent');
+  holdHudIco.textContent = '⏱️';
+  holdHudTitle.textContent = '5초 길게 누르는 중…';
+  holdHudCount.textContent = '0.0초 / 5초';
+  holdHudFill.style.width = '0%';
+  holdHudLeft.textContent = '남은 시간 5초';
+  holdHudPct.textContent = '0%';
+}
+function holdHudShow() {
+  clearTimeout(holdHudHideTimer);
+  holdHud.classList.remove('done', 'urgent');
+  holdHudIco.textContent = '⏱️';
+  holdHudTitle.textContent = '5초 길게 누르는 중…';
+  holdHud.classList.add('show');
+}
+function holdHudUpdate(elapsedMs, totalMs) {
+  const el = Math.max(0, Math.min(totalMs, elapsedMs));
+  const p = Math.min(1, el / totalMs);
+  const totalSec = Math.round(totalMs / 1000);
+  const leftSec = Math.max(0, Math.ceil((totalMs - el) / 1000));
+  holdHudCount.textContent = (el / 1000).toFixed(1) + '초 / ' + totalSec + '초';
+  holdHudFill.style.width = (p * 100).toFixed(1) + '%';
+  holdHudPct.textContent = Math.round(p * 100) + '%';
+  holdHudLeft.textContent = leftSec > 0 ? ('남은 시간 ' + leftSec + '초') : '완료!';
+  holdHud.classList.toggle('urgent', p >= .8 && p < 1);
+}
+function holdHudHide() {
+  clearTimeout(holdHudHideTimer);
+  holdHud.classList.remove('show', 'done', 'urgent');
+}
+function holdHudComplete(totalMs) {
+  clearTimeout(holdHudHideTimer);
+  const totalSec = Math.round(totalMs / 1000);
+  holdHud.classList.remove('urgent');
+  holdHud.classList.add('show', 'done');
+  holdHudIco.textContent = '✅';
+  holdHudTitle.textContent = totalSec + '초 완료! 손 떼셔도 돼요';
+  holdHudCount.textContent = totalSec + '.0초 / ' + totalSec + '초';
+  holdHudFill.style.width = '100%';
+  holdHudLeft.textContent = '완료!';
+  holdHudPct.textContent = '100%';
+  holdHudHideTimer = setTimeout(() => { holdHud.classList.remove('show', 'done'); }, 2400);
+}
+
 /* ---- 길게 누르기 (청소버튼) ---- */
 function beginHold(el) {
   const t = curTask();
@@ -1583,21 +1751,37 @@ function beginHold(el) {
   ring.setAttribute('opacity', '1');
   ring.setAttribute('stroke-dashoffset', String(CIRC));
   cancelAnimationFrame(holdRaf);
+  svg.classList.add('no-touch');
+  svg.style.touchAction = 'none';
+  holdHudShow();
+  holdHudUpdate(0, t.ms);
   let completed = false;
+  let lastSec = Math.ceil(t.ms / 1000);
   const myToken = runToken;
   function frame(now) {
     if (completed) return;
-    if (myToken !== runToken) { ring.setAttribute('opacity', '0'); return; }
+    if (myToken !== runToken) { ring.setAttribute('opacity', '0'); holdHudHide(); return; }
     if (!state.holding) {
       ring.setAttribute('opacity', '0');
       return;
     }
-    const p = Math.min(1, (now - holdStart) / t.ms);
+    const el = now - holdStart;
+    const p = Math.min(1, el / t.ms);
     ring.setAttribute('stroke-dashoffset', String(CIRC * (1 - p)));
+    holdHudUpdate(el, t.ms);
+    const leftSec = Math.max(0, Math.ceil((t.ms - el) / 1000));
+    if (leftSec !== lastSec && leftSec > 0) {
+      lastSec = leftSec;
+      sfx('tick');
+    }
     if (p >= 1) {
       completed = true;
       state.holding = false;
       ring.setAttribute('opacity', '0');
+      svg.classList.remove('no-touch');
+      svg.style.touchAction = '';
+      holdHudComplete(t.ms);
+      sfx('good');
       // 이 과제 처리
       if (t.cycle) {
         state.hitCount = 0;
@@ -1635,6 +1819,9 @@ function cancelHold(showHint) {
     state.holding = false;
     cancelAnimationFrame(holdRaf);
     E('holdRing').setAttribute('opacity', '0');
+    svg.classList.remove('no-touch');
+    svg.style.touchAction = '';
+    holdHudHide();
     if (showHint) showToast('조금 더 길게 꾹— 5초!', false);
   }
 }
@@ -1668,6 +1855,7 @@ function onSvgDown(e) {
     return;
   }
   if (t.act === 'hold') {
+    if (e.cancelable) e.preventDefault();
     beginHold(el);
     return;
   }
@@ -1708,6 +1896,10 @@ svg.addEventListener('pointerdown', (e) => { onSvgDown(e); });
 svg.addEventListener('pointermove', (e) => { onSvgMove(e); });
 window.addEventListener('pointerup', () => { endDrag(); cancelHold(true); });
 window.addEventListener('pointercancel', () => { endDrag(); cancelHold(true); });
+// 길게 누르기 중 iOS/Android 컨텍스트 메뉴·텍스트 선택 방지
+svg.addEventListener('contextmenu', (e) => e.preventDefault());
+svg.addEventListener('selectstart', (e) => e.preventDefault());
+window.addEventListener('blur', () => { endDrag(); cancelHold(true); });
 
 // 도구함
 document.querySelectorAll('.tool').forEach(btn => {
