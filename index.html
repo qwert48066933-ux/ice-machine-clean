@@ -264,6 +264,21 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   transform-origin: center;
 }
 @keyframes ringPulse { from { opacity: .5; } to { opacity: 1; } }
+
+/* 분무기로 뿌리는 단계: 누를 부위가 살짝 크게-작게(1 ↔ 1.06) 맥동 */
+#scene .spray-pulse {
+  animation: sprayPulse 1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 5px rgba(79,184,240,.8));
+}
+@keyframes sprayPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene .spray-pulse { animation: none; transform: scale(1.045); }
+}
 @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
 @keyframes wobble { 0%,100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-4px) rotate(-3deg); } 75% { transform: translateX(4px) rotate(3deg); } }
 
@@ -284,6 +299,26 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .cycle-row b { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #7FE3FF; }
 .cycle-track { margin-top: 5px; height: 8px; background: #3B3730; border-radius: 999px; overflow: hidden; }
 .cycle-track i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #4FB8F0, #7FE3FF); border-radius: 999px; }
+
+/* 3번째 얼음부터 사용 안내 배너 */
+.ice-note {
+  position: absolute;
+  left: 10px; right: 10px; bottom: 10px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 8px 10px 9px;
+  text-align: center;
+  font-family: 'Jua', sans-serif;
+  font-size: 17px;
+  line-height: 1.2;
+  box-shadow: 3px 3px 0 rgba(26,24,21,.25);
+  display: none;
+  pointer-events: none;
+  z-index: 3;
+}
+.ice-note.show { display: block; animation: popIn .3s cubic-bezier(.34,1.56,.64,1); }
 
 /* ---------- 5초 길게 누르기 상단 HUD (손가락에 가리지 않게 화면 맨 위에 크게) ---------- */
 .hold-hud {
@@ -463,9 +498,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   border: 2.5px solid var(--ink);
   border-radius: 18px;
   box-shadow: var(--shadow);
-  padding: 6px 5px;
+  padding: 6px 4px;
   display: flex;
-  gap: 3px;
+  gap: 2px;
   align-items: stretch;
 }
 .tool {
@@ -485,7 +520,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   transition: background .15s, transform .15s;
 }
 .tool svg { width: 30px; height: 30px; display: block; }
-.tool span { font-size: 11px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.tool span { font-size: 10.5px; font-weight: 800; color: var(--muted); white-space: nowrap; letter-spacing: -.2px; }
 .tool.hot {
   background: var(--paper);
   border-color: var(--ink);
@@ -1014,6 +1049,10 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .recap-phase li { font-size: 11.5px; line-height: 1.35; font-weight: 600; color: #2F2C26; display: flex; gap: 4px; }
 .recap-phase li b { color: #E23B2E; flex: 0 0 auto; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding-top: 1px; }
 
+@media (max-width: 350px) {
+  .tool span { font-size: 9.5px; }
+  .tool svg { width: 26px; height: 26px; }
+}
 @media (max-height: 700px) {
   #app { gap: 6px; padding-top: 6px; }
   .coach { min-height: 58px; padding: 6px 10px; }
@@ -1028,7 +1067,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   <header class="hud">
     <div class="hud-top">
       <div class="brand">MEGA MGC</div>
-      <div class="step-chip" id="stepChip">STEP <b>1</b> / 23</div>
+      <div class="step-chip" id="stepChip">STEP <b>1</b> / 25</div>
       <button class="hud-btn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
       <button class="hud-btn" id="restartBtn" aria-label="다시 시작">↻</button>
     </div>
@@ -1233,7 +1272,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
           </g>
         </g>
 
-        <!-- 기다리기 버튼 (22단계) -->
+        <!-- 기다리기 버튼 (23~25단계 얼음 생성) -->
         <g id="waitBtn" data-t="wait" style="cursor:pointer">
           <rect x="68" y="356" width="132" height="46" rx="14" fill="#FFE100" stroke="#1A1815" stroke-width="2.5"/>
           <text x="134" y="378" text-anchor="middle" style="font-family:'Jua',sans-serif;font-size:17px;fill:#1A1815">기다리기 ▶</text>
@@ -1329,6 +1368,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
       <div class="cycle-row"><span id="cycleText">청소 기능 작동 중…</span><b id="cycleClock">10:00</b></div>
       <div class="cycle-track"><i id="cycleFill"></i></div>
     </div>
+    <div class="ice-note" id="iceNote">3번째 얼음부터 사용해요! ✨</div>
     <div class="toast" id="toast"></div>
     <div id="fxLayer"></div>
   </main>
@@ -1353,6 +1393,10 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
     <button class="tool" data-tool="watercup" aria-label="물컵">
       <svg viewBox="0 0 36 36"><path d="M9 7 h18 l-2 22 h-14 z" fill="#EAF7FF" stroke="#1A1815" stroke-width="2.4" stroke-linejoin="round"/><path d="M10.6 16 h14.8 l-1.2 11.6 h-12.4 z" fill="#8FD9FF"/><path d="M14 10 l1.5 2 M20 10 l1.5 2" stroke="#1A1815" stroke-width="1.8" stroke-linecap="round"/></svg>
       <span>물컵</span>
+    </button>
+    <button class="tool" data-tool="scoop" aria-label="얼음스쿱">
+      <svg viewBox="0 0 36 36"><path d="M4 15.5 H21.5 L19.6 28.6 Q19.2 31 16.8 31 H8.8 Q6.4 31 6 28.6 Z" fill="#EAF7FF" stroke="#1A1815" stroke-width="2.4" stroke-linejoin="round"/><path d="M8.6 24.8 H17.4" stroke="#8FD9FF" stroke-width="2" stroke-linecap="round"/><rect x="21" y="7" width="13.5" height="6.2" rx="3" transform="rotate(32 21 10)" fill="#FFE100" stroke="#1A1815" stroke-width="2.4"/><rect x="7.8" y="10.2" width="7.4" height="6.6" rx="1.8" fill="#8FD9FF" stroke="#1A1815" stroke-width="2"/><rect x="14.4" y="12.4" width="6" height="5.4" rx="1.6" fill="#E6F8FF" stroke="#1A1815" stroke-width="2"/></svg>
+      <span>얼음스쿱</span>
     </button>
   </footer>
 </div>
@@ -1410,7 +1454,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   <div class="st-inner">
     <div class="st-brand">
       <span class="st-brand-logo">MEGA MGC COFFEE</span>
-      <span class="st-brand-tag">제빙기 청소 매뉴얼 · 23단계</span>
+      <span class="st-brand-tag">제빙기 청소 매뉴얼 · 25단계</span>
     </div>
 
     <div class="st-cube-stage" aria-hidden="true">
@@ -1446,7 +1490,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
       <span class="st-title-top">제빙기 청소</span>
       <span class="st-title-main" data-text="대작전">대작전</span>
     </h1>
-    <p class="st-lede">브랜드 영상 속 제빙기 청소 <b>23단계</b>를 그대로 따라 하는<br>쉽고 짧은 게임!</p>
+    <p class="st-lede">브랜드 영상 속 제빙기 청소 <b>25단계</b>를 그대로 따라 하는<br>쉽고 짧은 게임!</p>
 
     <div class="st-phases">
       <span><b>1</b>분해</span><span><b>2</b>세척</span><span><b>3</b>살균·린싱</span><span><b>4</b>마무리</span>
@@ -1468,7 +1512,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
         </span>
         <span class="st-cta-txt">
           <span class="st-cta-main">게임 시작</span>
-          <span class="st-cta-sub">23단계 마스터하기 <i aria-hidden="true">▶</i></span>
+          <span class="st-cta-sub">25단계 마스터하기 <i aria-hidden="true">▶</i></span>
         </span>
         <span class="st-cta-shine" aria-hidden="true"></span>
       </button>
@@ -1485,7 +1529,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
     <div class="stats">
       <div class="stat"><span>걸린 시간</span><b id="endTime">00:00</b></div>
       <div class="stat"><span>실수</span><b id="endMiss">0</b></div>
-      <div class="stat"><span>완료 단계</span><b>23 / 23</b></div>
+      <div class="stat"><span>완료 단계</span><b id="endSteps">25 / 25</b></div>
     </div>
     <h2 class="recap-title">한눈에 다시 보는 청소 순서</h2>
     <div class="recap" id="recapBox"></div>
@@ -1573,10 +1617,17 @@ const holdHudLeft = $('holdHudLeft');
 const holdHudPct = $('holdHudPct');
 let holdHudHideTimer = null;
 
-const TOOL_NAME = { driver: '드라이버', spray: '분무기', scrub: '수세미', cup: '계량컵', watercup: '물컵' };
+const TOOL_NAME = { driver: '드라이버', spray: '분무기', scrub: '수세미', cup: '계량컵', watercup: '물컵', scoop: '얼음스쿱' };
+function toolParticle(tool, kind) {
+  const name = TOOL_NAME[tool] || tool;
+  const code = name.charCodeAt(name.length - 1) - 0xAC00;
+  const hasBatchim = code >= 0 && code <= 11171 && (code % 28) !== 0;
+  if (kind === 'subj') return name + (hasBatchim ? '이' : '가');
+  return name + (hasBatchim ? '을' : '를');
+}
 
 /* ============================================================
-   단계 정의 (브랜드 영상의 23단계 그대로)
+   단계 정의 (브랜드 영상 23단계 + 얼음스쿱으로 1·2판 버리고 3판째부터 사용)
    ============================================================ */
 const SHORT = [
   '제빙기 전원 OFF',
@@ -1600,14 +1651,16 @@ const SHORT = [
   '전원 ON → 청소버튼 5초 → 10분 린싱',
   '전면 패널 장착',
   '전면 패널 나사 결착',
-  '얼음 생성 대기 후 생성 얼음 2판 폐기',
-  '전원 OFF 후 깨끗한 물로 여러 차례 헹굼'
+  '전원 OFF 후 깨끗한 물로 여러 차례 헹굼',
+  '얼음 생성 대기 후 1판째 얼음 얼음스쿱으로 버리기',
+  '얼음 생성 대기 후 2판째 얼음 얼음스쿱으로 버리기',
+  '3번째 얼음부터 사용하기'
 ];
 const PHASES = [
   { name: '분해', range: [1, 6] },
   { name: '세척', range: [7, 13] },
   { name: '살균·린싱', range: [14, 19] },
-  { name: '마무리', range: [20, 23] }
+  { name: '마무리', range: [20, 25] }
 ];
 
 const STEPS = [
@@ -1659,15 +1712,26 @@ const STEPS = [
     tasks: [{ targets: ['panel'], act: 'tap', hit() { state.panelOff = false; state.panelReady = false; sfx('switch'); floatAtId('panel', '장착!'); } }] },
   { n: 21, say: '나사를 조여요', sub: '드라이버로 나사 2개를 콕콕!',
     tasks: [{ tool: 'driver', targets: ['screw1', 'screw2'], act: 'tap', count: 2, hit(el) { const i = el.dataset.t === 'screw2' ? 1 : 0; state.screwOut[i] = false; sfx('click'); floatAtEl(el, '단단!'); } }] },
-  { n: 22, say: '얼음 2판을 버려요', sub: '기다리기 → 생긴 얼음 2판을 콕콕 폐기!',
-    tasks: [
-      { targets: ['wait'], act: 'tap', auto: true, hit() { startIceMaking(); } },
-      { targets: ['ice'], act: 'tap', count: 2, sub: '생긴 얼음 2판을 버려요!', hit(el) { state.ice = Math.max(0, state.ice - 1); sfx('ice'); floatAtEl(el, '폐기!'); } }
-    ] },
-  { n: 23, say: '깨끗한 물로 헹궈요', sub: '전원 OFF → 물컵으로 물탱크를 3번 헹굼!',
+  { n: 22, say: '깨끗한 물로 헹궈요', sub: '전원 OFF → 물컵으로 물탱크를 3번 헹굼!',
     tasks: [
       { targets: ['power'], act: 'tap', hit() { state.powered = false; sfx('switch'); floatAtId('power', 'OFF'); } },
       { tool: 'watercup', targets: ['tank'], act: 'tap', count: 3, sub: '물컵으로 물탱크를 3번 헹궈요!', each(i) { state.water = 'rinse'; sfx('water'); floatAtId('tank', (i + 1) + '/3 헹굼!', 'blue'); puffAtId('tank'); }, end() { state.water = 'rinse'; state.sparkle.tank = true; } }
+    ] },
+  { n: 23, say: '1판째 얼음은 버려요', sub: '전원 ON → 기다리기 → 얼음스쿱으로 얼음을 버려요!',
+    tasks: [
+      { targets: ['power'], act: 'tap', hit() { state.powered = true; sfx('switch'); floatAtId('power', 'ON'); } },
+      { targets: ['wait'], act: 'tap', auto: true, hit() { startIceMaking(1); } },
+      { tool: 'scoop', targets: ['ice'], act: 'tap', count: 1, sub: '얼음스쿱을 집어 → 1판째 얼음을 콕!', hit(el) { state.ice = 0; state.iceDiscard = 1; sfx('ice'); floatAtEl(el, '1/2 버리기!', 'blue'); } }
+    ] },
+  { n: 24, say: '2판째 얼음도 버려요', sub: '기다리기 → 얼음스쿱으로 2판째 얼음을 콕!',
+    tasks: [
+      { targets: ['wait'], act: 'tap', auto: true, hit() { startIceMaking(2); } },
+      { tool: 'scoop', targets: ['ice'], act: 'tap', count: 1, sub: '얼음스쿱을 집어 → 2판째 얼음을 콕!', hit(el) { state.ice = 0; state.iceDiscard = 2; sfx('ice'); floatAtEl(el, '2/2 버리기!', 'blue'); } }
+    ] },
+  { n: 25, say: '3번째 얼음부터 사용해요! ✨', sub: '기다리기 → 새 얼음을 얼음스쿱으로 꺼내요!',
+    tasks: [
+      { targets: ['wait'], act: 'tap', auto: true, hit() { startIceMaking(3); } },
+      { tool: 'scoop', targets: ['ice'], act: 'tap', count: 1, sub: '3번째 얼음부터 사용해요! 얼음스쿱으로 콕!', hit(el) { state.freshIceUsed = true; sfx('ice'); floatAtEl(el, '사용 시작! ✨'); } }
     ] }
 ];
 
@@ -1677,7 +1741,7 @@ const STEPS = [
 const initialState = () => ({
   playing: false,
   busy: false,
-  step: 1,        // 1..23
+  step: 1,        // 1..25
   task: 0,
   hitCount: 0,
   tool: null,
@@ -1697,6 +1761,10 @@ const initialState = () => ({
   basinClean: false,
   running: null,
   iceMaking: false,
+  iceDiscard: 0,
+  iceRound: 0,
+  freshIce: false,
+  freshIceUsed: false,
   finished: false,
   waitShow: false,
   trashShow: false,
@@ -1812,7 +1880,7 @@ function render() {
   // 패널 / 덮개 / 세척통
   E('panel').classList.toggle('detached', state.panelOff && !state.panelReady);
   E('panel').classList.toggle('ready', state.panelOff && state.panelReady);
-  // 패널이 장착된 뒤 물탱크를 직접 누르는 과제(23단계)는 패널이 탭을 가로채지 않게 통과시켜요
+  // 패널이 장착된 뒤 물탱크를 직접 누르는 과제(22단계 헹굼)는 패널이 탭을 가로채지 않게 통과시켜요
   const pFace = E('panelFace');
   if (pFace) {
     const tankTask = state.playing && !state.busy && !state.panelOff && taskTargets(curTask()).includes('tank') && activeTargetIds().includes('tank');
@@ -1842,7 +1910,10 @@ function render() {
   // 작동 중 / 기다리기
   E('runningFx').classList.toggle('on', !!state.running);
   E('waitBtn').classList.toggle('show', !!state.waitShow);
+  const iceNote = E('iceNote');
+  if (iceNote) iceNote.classList.toggle('show', !!state.freshIce);
   updateDisplay();
+  updateSprayPulse();
 }
 
 function updateDisplay() {
@@ -1903,10 +1974,12 @@ function drawRings() {
       try {
         const bb = el.getBBox();
         const pad = 10;
-        const c = document.createElementNS(SVGNS, 'circle');
+        // 대상 모양에 맞춘 타원 테두리 (넓은 물탱크·덮개도 너무 크게 퍼지지 않게)
+        const c = document.createElementNS(SVGNS, 'ellipse');
         c.setAttribute('cx', bb.x + bb.width / 2);
         c.setAttribute('cy', bb.y + bb.height / 2);
-        c.setAttribute('r', Math.max(bb.width, bb.height) / 2 + pad);
+        c.setAttribute('rx', bb.width / 2 + pad);
+        c.setAttribute('ry', bb.height / 2 + pad);
         c.setAttribute('class', 'ring');
         el.parentNode.appendChild(c);
       } catch (err) {}
@@ -1914,13 +1987,26 @@ function drawRings() {
   });
 }
 
+function updateSprayPulse() {
+  // 분무기를 집어 뿌리는 과제일 때: 아직 안 뿌린 대상만 살짝 크게-작게 맥동
+  const t = curTask();
+  const sprayOn = state.playing && !state.busy && !!t && t.tool === 'spray' && state.tool === 'spray';
+  const active = sprayOn ? activeTargetIds() : [];
+  document.querySelectorAll('#scene [data-t]').forEach(el => {
+    const id = el.dataset.t;
+    const on = sprayOn && active.includes(id) && !targetDone(t, id) &&
+      !(el.closest('.side') && !el.closest('.side').classList.contains('show'));
+    el.classList.toggle('spray-pulse', on);
+  });
+}
+
 function refreshUI() {
   const s = curStep();
   if (!s) return;
   const t = curTask();
-  $('stepChip').innerHTML = 'STEP <b>' + state.step + '</b> / 23';
+  $('stepChip').innerHTML = 'STEP <b>' + state.step + '</b> / ' + STEPS.length;
   const done = (state.step - 1) + (t && t.count ? state.hitCount / t.count : 0);
-  progressFill.style.width = Math.min(100, Math.max(0, (done / 23) * 100)) + '%';
+  progressFill.style.width = Math.min(100, Math.max(0, (done / STEPS.length) * 100)) + '%';
   sayText.textContent = s.say;
   const baseSub = (t && t.sub) ? t.sub : s.sub;
   subText.textContent = (t && t.count > 1) ? (baseSub + ' (' + state.hitCount + '/' + t.count + ')') : baseSub;
@@ -1932,11 +2018,12 @@ function refreshUI() {
     btn.classList.toggle('hot', !!(t && t.tool === tl && state.tool !== tl));
     btn.classList.toggle('selected', state.tool === tl && !!(t && t.tool === tl));
   });
-  // 대기 버튼 (22단계 첫 과제)
-  state.waitShow = state.playing && state.step === 22 && state.task === 0 && !state.iceMaking && !state.busy;
+  // 대기 버튼 (얼음을 만들 때까지 기다리기 과제)
+  state.waitShow = state.playing && !state.busy && !state.iceMaking && !!t && taskTargets(t).includes('wait');
   E('waitBtn').classList.toggle('show', state.waitShow);
   updateDisplay();
   drawRings();
+  updateSprayPulse();
 }
 
 /* ============================================================
@@ -1985,6 +2072,8 @@ function finishGame() {
   $('endTitle').textContent = stars === 3 ? '완벽 세척! ✨' : (stars === 2 ? '청소 완성! ✨' : '청소 완료! ✨');
   $('endTime').textContent = fmt(state.elapsed);
   $('endMiss').textContent = String(state.mistakes);
+  const endSteps = $('endSteps');
+  if (endSteps) endSteps.textContent = STEPS.length + ' / ' + STEPS.length;
 
   // 최고 기록 저장
   try {
@@ -2044,8 +2133,11 @@ function taskDone() {
 
 function onStepEnter(n) {
   if (n === 20) { state.panelReady = true; }
-  if (n === 22) { state.trashShow = false; }
-  if (n === 23) { state.trashShow = false; }
+  if (n === 23 || n === 24 || n === 25) {
+    state.trashShow = false;
+    state.ice = 0;
+    state.freshIce = false;
+  }
 }
 
 function stepOfTask() { return state.step; }
@@ -2119,24 +2211,28 @@ function runCycle(mode, seconds, done) {
   requestAnimationFrame(frame);
 }
 
-/* ---- 22단계: 얼음 생성 대기 ---- */
-function startIceMaking() {
+/* ---- 23~25단계: 얼음 생성 대기 (1판·2판은 버리고, 3번째 얼음부터 사용) ---- */
+function startIceMaking(round) {
   const myToken = runToken;
+  const tray = round || 1;
   state.busy = true;
   state.iceMaking = true;
   state.waitShow = false;
+  state.iceRound = tray;
   clearRings();
   render();
   refreshUI();
-  showToast('얼음 생성 중… 잠시만요!');
+  showToast(tray === 3 ? '3번째 얼음 생성 중… 잠시만요!' : ('얼음 ' + tray + '판째 생성 중… 잠시만요!'));
   setTimeout(() => {
     if (myToken !== runToken || !state.playing) return;
     state.iceMaking = false;
     state.busy = false;
-    state.ice = 2;
+    state.ice = 3;
     state.trashShow = true;
     sfx('ice');
-    showToast('얼음 2판 완성! 폐기통에 버려요');
+    if (tray === 1) showToast('1판째 얼음 완성! 얼음스쿱으로 버려요');
+    else if (tray === 2) showToast('2판째 얼음 완성! 얼음스쿱으로 버려요');
+    else { state.freshIce = true; showToast('3번째 얼음부터 사용해요! ✨'); }
     // 이 과제(auto) 완료 → 다음 과제로
     state.task++;
     state.hitCount = 0;
@@ -2290,7 +2386,7 @@ function onSvgDown(e) {
   let id = el.dataset.t;
   const t = curTask();
   if (!t) return;
-  // 23단계: 패널이 닫혀 있을 때 패널을 눌러도 물탱크 탭으로 받아 줘요
+  // 22단계: 패널이 닫혀 있을 때 패널을 눌러도 물탱크 탭으로 받아 줘요
   if (id === 'panel' && !state.panelOff && taskTargets(t).includes('tank')) {
     const tankEl = document.querySelector('#scene [data-t="tank"]');
     if (tankEl) { el = tankEl; id = 'tank'; }
@@ -2307,7 +2403,7 @@ function onSvgDown(e) {
   if (t.tool && state.tool !== t.tool) {
     state.mistakes++;
     sfx('bad');
-    showToast('먼저 ' + TOOL_NAME[t.tool] + '를 집어요!', true);
+    showToast('먼저 ' + toolParticle(t.tool, 'obj') + ' 집어요!', true);
     setMascot('worried');
     const btn = document.querySelector('.tool[data-tool="' + t.tool + '"]');
     if (btn) { btn.classList.remove('nudge'); void btn.offsetWidth; btn.classList.add('nudge'); }
@@ -2375,7 +2471,7 @@ document.querySelectorAll('.tool').forEach(btn => {
     if (t.tool !== tl) {
       state.mistakes++;
       sfx('bad');
-      showToast('지금은 ' + TOOL_NAME[t.tool] + '가 필요해요!', true);
+      showToast('지금은 ' + toolParticle(t.tool, 'subj') + ' 필요해요!', true);
       setMascot('worried');
       btn.classList.remove('nudge'); void btn.offsetWidth; btn.classList.add('nudge');
       return;
